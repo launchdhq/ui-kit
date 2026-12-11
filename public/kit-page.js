@@ -1,4 +1,4 @@
-import { FAMILY, FONT_FILE, HEX, KINDS, isFontUrl, toCss, valueTag } from "/kit.js";
+import { FAMILY, FONT_FILE, HEX, KINDS, isFontUrl, readKitFile, toCss, valueTag } from "/kit.js";
 import { ROLE_LABELS, api, download, formatSaved, h, renderTopbar, saveFile, setStatus, slug } from "/ui.js";
 
 const id = window.location.pathname.split("/").pop();
@@ -38,6 +38,7 @@ function applyRole() {
   document.getElementById("people").hidden = !owner;
   document.getElementById("danger").hidden = !owner;
   document.getElementById("preview-viewer").hidden = !canEdit();
+  document.getElementById("upload-data").hidden = !canEdit();
   document.getElementById("preview-bar").hidden = !previewing;
   render();
 }
@@ -456,6 +457,28 @@ document.getElementById("back-to-editing").addEventListener("click", () => {
 document.getElementById("download-data").addEventListener("click", async () => {
   if (!(await savedFirst())) return;
   download(`/api/kits/${id}/export`, `${slug(kit.name, "kit")}-ui-kit.json`).catch((error) => setStatus(status, error.message, "error"));
+});
+
+const uploadFile = document.getElementById("upload-file");
+document.getElementById("upload-data").addEventListener("click", () => uploadFile.click());
+uploadFile.addEventListener("change", async () => {
+  const [file] = uploadFile.files;
+  uploadFile.value = "";
+  if (!file || !window.confirm(`Replace the values, labels and notes of ${kit.name} with ${file.name}? You cannot undo this.`)) return;
+  if (!(await savedFirst())) return;
+  try {
+    const uploaded = readKitFile(await file.text());
+    const result = await api("PUT", `/api/kits/${id}`, { name: kit.name, ...uploaded, baseRevision: kit.revision });
+    Object.assign(kit, { notes: result.notes, labels: result.labels, sections: result.sections, updatedAt: result.updatedAt, updatedBy: result.updatedBy, revision: result.revision });
+    notes.value = kit.notes;
+    rememberSaved();
+    render();
+    document.getElementById("saved").textContent = `Saved ${formatSaved(kit)}`;
+    setStatus(status, `Uploaded ${file.name}. The kit is saved.`, "ok");
+  } catch (error) {
+    const first = error.data?.errors?.[0];
+    setStatus(status, first ? `Not uploaded. ${first.field}: ${first.message}` : `Not uploaded. ${error.message}`, "error");
+  }
 });
 
 document.getElementById("copy-css").addEventListener("click", async () => {

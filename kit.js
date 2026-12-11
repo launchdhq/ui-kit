@@ -149,6 +149,13 @@ export function cleanKit(input) {
   return { kit, errors };
 }
 
+export function readKitFile(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error("This file is not JSON. Use a file from Download data."); }
+  if (!Array.isArray(data?.sections)) throw new Error("This file has no sections. Use a file from Download data.");
+  return { notes: data.notes ?? "", labels: data.labels ?? [], sections: data.sections };
+}
+
 export function toCss(kit) {
   const elements = kit.sections.flatMap((section) => section.elements);
   const colors = elements.filter((element) => element.kind === "color");

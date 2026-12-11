@@ -2,6 +2,12 @@
 
 Each version of UI Kit, newest first. The version is in `package.json`. When a change to `main` has a new version, GitHub makes a release with the notes from this file.
 
+## [0.7.0] - 2026-12-11
+
+### Added
+
+- Upload data on the kit page, for the owner and editors. It reads a file from Download data and replaces the values, labels and notes of the kit. The kit keeps its name and its people. A file that is not JSON, or that has no sections, changes nothing.
+
 ## [0.6.1] - 2026-11-16
 
 ### Fixed

@@ -9,6 +9,7 @@ A small web app for designers. You keep one UI kit for each client: colors for l
 - Add your own sections and elements.
 - Invite a person to a kit, with "Can view" or "Can edit" permission.
 - Download a kit as a PDF for people, or download its data for developers.
+- Upload a data file to replace the values, labels and notes of a kit. The kit keeps its name and its people.
 
 ## Screenshots
 

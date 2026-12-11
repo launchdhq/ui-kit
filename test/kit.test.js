@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { defaultKit, cleanKit, toCss, valueTag } from "../kit.js";
+import { defaultKit, cleanKit, readKitFile, toCss, valueTag } from "../kit.js";
 
 const elements = (kit) => kit.sections.flatMap((section) => section.elements);
 const element = (kit, id) => elements(kit).find((each) => each.id === id);
@@ -201,4 +201,17 @@ test("fonts and borders take one label each", () => {
 test("a label has 1 to 30 characters, appears once, and a kit has at most 20 labels", () => {
   assert.deepEqual(fields(cleanKit(labelled([" ", "x".repeat(31), "Ok", "Ok"], color))), ["labels.0", "labels.1", "labels.3"]);
   assert.deepEqual(fields(cleanKit(labelled(Array.from({ length: 21 }, (_, n) => `Label ${n}`), color))), ["labels"]);
+});
+
+test("a file from Download data gives its notes, labels and sections, and never the name", () => {
+  const exported = { version: 1, name: "Other", notes: "Use the accent once", labels: ["By Claude"], sections: defaultKit("").sections, updatedAt: "2026-12-11T00:00:00.000Z" };
+  assert.deepEqual(readKitFile(JSON.stringify(exported)), { notes: "Use the accent once", labels: ["By Claude"], sections: exported.sections });
+  assert.deepEqual(readKitFile(JSON.stringify({ sections: [] })), { notes: "", labels: [], sections: [] });
+});
+
+test("a file that is not JSON, or has no list of sections, is refused", () => {
+  assert.throws(() => readKitFile("not json"), { message: "This file is not JSON. Use a file from Download data." });
+  for (const text of ["null", "[]", "{}", '{"sections":"x"}']) {
+    assert.throws(() => readKitFile(text), { message: "This file has no sections. Use a file from Download data." });
+  }
 });
